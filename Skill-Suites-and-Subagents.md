@@ -1,0 +1,13 @@
+# Skill suites and subagents
+
+Pi derives completion entries from registered commands whose source is `skill`; typing `$` offers loaded skills, and Enter accepts a completion before submission (a second Enter sends it), as does Tab. At session start, `skill-invocation.ts` wraps the existing editor rather than discarding it, so autocomplete and editor behavior compose with Pi's prior component. A completed `$skill-name` invokes the same expansion as `/skill:skill-name`; only valid loaded mentions are expanded, while unknown `$name` remains text. Busy-session skill work is queued and preserves prompt images/template expansion. Explicit `$commit` or `/skill:commit` saves the current model and thinking level, switches to `deepseek/deepseek-flash` when available, and restores both after the queued commit drains on the `agent_end` path; missing model/authentication availability blocks the operation, and restoration errors are surfaced. `/ss` opens a multi-select suite panel, while `/ss <description>` asks the agent to propose JSON changes and waits for approval. Suite definitions and per-project selections share `~/.pi/agent/skill-suites.json` (or `PI_CODING_AGENT_DIR`), with labels, descriptions, `skillPaths`, and managed `tools`. `loadConfig` normalizes project keys, applies defaults, and migrates legacy settings; enabled suite paths determine active skills, while managed skills/tools are filtered and unmanaged skills remain visible. Wildcards are allowed only in the final path segment and unknown suites fail rather than silently changing state. Writes use a temporary file and rename, preserving unrelated suites/project states before approval and `/reload`.
+
+`extensions/subagents.ts` is a local wrapper around the pinned `sz-pi-subagents` package and shares the compact renderer. Native Pi, Codex, and Claude Code harnesses are external implementation surfaces. Native Pi children share fast mode; Codex receives `serviceTier`; Claude Code does not inherit Pi fast mode. Child topic, harness, model, reasoning, and completion summaries remain visible without exposing delegated prompts.
+
+Focused tests: `test/skill-invocation.test.mjs`, `test/skill-suites.test.mjs`, and `test/minimal-tool-output.test.mjs`. The external package is not source evidence for implementation details beyond this integration contract.
+
+- [skill invocation](https://github.com/stanley50z/sz-pi-extensions/blob/main/extensions/skill-invocation.ts)
+- [suite manager](https://github.com/stanley50z/sz-pi-extensions/blob/main/extensions/skill-suites.ts)
+- [subagent wrapper](https://github.com/stanley50z/sz-pi-extensions/blob/main/extensions/subagents.ts)
+
+<!-- sidebar: Skill Suites and Subagents -->
